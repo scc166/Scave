@@ -1,0 +1,39 @@
+# Notes
+In general this repo is set up to:
+1. Pull from the DB (if needed) so we are not experimenting on the live data.
+2. Do whatever modifications we need to, export to CSV to confirm that there were no mistakes.
+3. When we are satisfied with the results, we have a dedicated file for uploading.
+Although fragmented, this strategy allows for us to easily pivot to testing new strategies.
+It also creates a sandbox to work on the data, without worrying about corrupting the real data.
+Some scripts overwrite themselves each time they run (like generateBasketCSV.js) so they may run 
+in fewer scripts.
+
+
+# The scripts in order that they would have to be ran to add more data
+1. node exportStores.js
+- This creates a CSV with the stores
+- next time uploadToMongo.js is run it will update
+=========================================
+2. node PriceCrawler.js
+- XHR web scraper for price and product meta data
+3. node uploadToMongo.js
+- Uploads product, price, and store data
+=========================================
+4. node generateBasketCSV.js
+- Handles pricing data and uploads it
+=========================================
+5. python dealsFetchData.py
+- Downloads the price table from Mongo DB
+6. python dealsCalculator.py
+- Calculates deals using the price table
+7. python dealsUploader.py
+- Uploads deal flags
+=========================================
+8. python categoryPrep.py
+- Downloads a list of products which lack category data to be scraped.
+9. in powershell run
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="C:\chrome_temp"
+and then manually select the stores that you would like to scrape from in the browser.
+10. python categoryCrawler.py
+11. python categoryUpload.py
+=========================================
